@@ -27,7 +27,7 @@ const getBrowserApiBaseUrl = () => {
   }
 };
 
-const API_BASE_URL = getBrowserApiBaseUrl() ?? import.meta.env.VITE_API_BASE_URL ?? "http://localhost:7122";
+const API_BASE_URL = getBrowserApiBaseUrl() ?? import.meta.env.VITE_API_BASE_URL ?? "http://localhost:7191";
 
 const getAuthToken = () => {
   if (typeof window === "undefined") {

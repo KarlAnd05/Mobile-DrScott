@@ -1,4 +1,4 @@
-import { jsx, jsxs } from "react/jsx-runtime";
+﻿import { jsx, jsxs } from "react/jsx-runtime";
 import { useEffect, useState } from "react";
 import { MessageCircle, ClipboardList, Settings, User, LogOut, Heart } from "lucide-react";
 import { Card } from "./ui/card";
@@ -54,8 +54,7 @@ const readDailyReminderEntry = () => {
   }
 };
 
-function HomeScreen({ userName, profilePhoto, locale, onNavigate, onSignOut }) {
-  const isFrench = locale === "fr";
+function HomeScreen({ userName, profilePhoto, onNavigate, onSignOut }) {
   const [dailyReminder, setDailyReminder] = useState(() => readDailyReminderEntry().text);
 
   useEffect(() => {
@@ -94,10 +93,10 @@ function HomeScreen({ userName, profilePhoto, locale, onNavigate, onSignOut }) {
   }, []);
 
   return jsxs("div", { className: "min-h-screen sm:min-h-0 bg-[#FFFFFF]", children: [
-    jsxs("div", { className: "bg-[#0096C7] text-white px-6 py-8 rounded-b-[24px]", children: [
+    jsxs("div", { className: "bg-[#0E4D92] text-white px-6 py-8 rounded-b-[24px]", children: [
       jsxs("div", { className: "flex items-center justify-between mb-4", children: [
         jsxs("div", { className: "flex-1", children: [
-          jsx("p", { className: "text-white/80 text-[14px] mb-1", children: isFrench ? "Bon retour," : "Welcome back," }),
+          jsx("p", { className: "text-white/80 text-[14px] mb-1", children: "Welcome back," }),
           jsx("h1", { className: "text-[26px]", children: userName })
         ] }),
         jsx(
@@ -106,19 +105,19 @@ function HomeScreen({ userName, profilePhoto, locale, onNavigate, onSignOut }) {
             onClick: () => onNavigate("editProfile"),
             className: "w-12 h-12 bg-white/20 rounded-full flex items-center justify-center overflow-hidden hover:bg-white/30 transition-colors",
             children: profilePhoto
-              ? jsx("img", { src: profilePhoto, alt: isFrench ? "Photo de profil" : "Profile photo", className: "w-full h-full object-cover" })
+              ? jsx("img", { src: profilePhoto, alt: "Profile photo", className: "w-full h-full object-cover" })
               : jsx(User, { className: "w-6 h-6" })
           }
         )
       ] }),
-      jsx("p", { className: "text-white/90 text-[15px]", children: isFrench ? "Comment vous sentez-vous aujourd'hui ?" : "How are you feeling today?" })
+      jsx("p", { className: "text-white/90 text-[15px]", children: "How are you feeling today?" })
     ] }),
     jsxs("div", { className: "px-6 py-8", children: [
       jsxs("div", { className: "space-y-4 mb-8", children: [
         jsx(Card, { className: "p-6 bg-[#F4FBFD] border border-[#B9E3F0] rounded-[16px] shadow-sm min-h-[172px]", children: jsxs("div", { className: "flex items-start gap-4 h-full", children: [
-          jsx("div", { className: "w-14 h-14 bg-[#0096C7]/10 rounded-full flex items-center justify-center shrink-0", children: jsx(Heart, { className: "w-7 h-7 text-[#0096C7]" }) }),
+          jsx("div", { className: "w-14 h-14 bg-[#0E4D92]/10 rounded-full flex items-center justify-center shrink-0", children: jsx(Heart, { className: "w-7 h-7 text-[#0E4D92]" }) }),
           jsxs("div", { className: "flex-1", children: [
-            jsx("p", { className: "text-[#0096C7] text-[14px] mb-2", children: isFrench ? "Rappel du jour" : "Daily Reminder" }),
+            jsx("p", { className: "text-[#0E4D92] text-[14px] mb-2", children: "Daily Reminder" }),
             jsx("p", { className: "text-[#3F3F46] text-[15px] leading-relaxed", children: dailyReminder })
           ] })
         ] }) }),
@@ -128,10 +127,10 @@ function HomeScreen({ userName, profilePhoto, locale, onNavigate, onSignOut }) {
             className: "p-6 bg-white border border-[#D9D9D9] rounded-[16px] shadow-sm cursor-pointer hover:shadow-md transition-shadow",
             onClick: () => onNavigate("coachSelection"),
             children: jsxs("div", { className: "flex items-start gap-4", children: [
-              jsx("div", { className: "w-14 h-14 bg-[#0096C7]/10 rounded-full flex items-center justify-center shrink-0", children: jsx(MessageCircle, { className: "w-7 h-7 text-[#0096C7]" }) }),
+              jsx("div", { className: "w-14 h-14 bg-[#0E4D92]/10 rounded-full flex items-center justify-center shrink-0", children: jsx(MessageCircle, { className: "w-7 h-7 text-[#0E4D92]" }) }),
               jsxs("div", { className: "flex-1", children: [
-                jsx("h3", { className: "text-[18px] text-[#0096C7] mb-2", children: isFrench ? "Discuter avec un coach" : "Chat with a Coach" }),
-                jsx("p", { className: "text-[#767676] text-[14px] leading-relaxed", children: isFrench ? "Obtenez un accompagnement personnalise avec nos coachs bien-etre" : "Get personalized support from our wellness coaches" })
+                jsx("h3", { className: "text-[18px] text-[#0E4D92] mb-2", children: "Chat with a Coach" }),
+                jsx("p", { className: "text-[#767676] text-[14px] leading-relaxed", children: "Get personalized support from our wellness coaches" })
               ] })
             ] })
           }
@@ -142,10 +141,10 @@ function HomeScreen({ userName, profilePhoto, locale, onNavigate, onSignOut }) {
             className: "p-6 bg-white border border-[#D9D9D9] rounded-[16px] shadow-sm cursor-pointer hover:shadow-md transition-shadow",
             onClick: () => onNavigate("quiz"),
             children: jsxs("div", { className: "flex items-start gap-4", children: [
-              jsx("div", { className: "w-14 h-14 bg-[#0096C7]/10 rounded-full flex items-center justify-center shrink-0", children: jsx(ClipboardList, { className: "w-7 h-7 text-[#0096C7]" }) }),
+              jsx("div", { className: "w-14 h-14 bg-[#0E4D92]/10 rounded-full flex items-center justify-center shrink-0", children: jsx(ClipboardList, { className: "w-7 h-7 text-[#0E4D92]" }) }),
               jsxs("div", { className: "flex-1", children: [
-                jsx("h3", { className: "text-[18px] text-[#0096C7] mb-2", children: isFrench ? "Faire le quiz d'anxiete" : "Take the Anxiety Quiz" }),
-                jsx("p", { className: "text-[#767676] text-[14px] leading-relaxed", children: isFrench ? "Suivez votre bien-etre mental avec notre evaluation" : "Track your mental wellness with our assessment" })
+                jsx("h3", { className: "text-[18px] text-[#0E4D92] mb-2", children: "Take the Anxiety Quiz" }),
+                jsx("p", { className: "text-[#767676] text-[14px] leading-relaxed", children: "Track your mental wellness with our assessment" })
               ] })
             ] })
           }
@@ -160,7 +159,7 @@ function HomeScreen({ userName, profilePhoto, locale, onNavigate, onSignOut }) {
             className: "w-full justify-start border-[#D9D9D9] text-[#767676] hover:bg-[#F2F2F2] rounded-[12px] h-[52px] text-[15px]",
             children: [
               jsx(Settings, { className: "w-5 h-5 mr-3" }),
-              isFrench ? "Parametres personnels" : "Personal Settings"
+              "Personal Settings"
             ]
           }
         ),
@@ -172,7 +171,7 @@ function HomeScreen({ userName, profilePhoto, locale, onNavigate, onSignOut }) {
             className: "w-full justify-start border-[#D9D9D9] text-[#767676] hover:bg-[#F2F2F2] rounded-[12px] h-[52px] text-[15px]",
             children: [
               jsx(Settings, { className: "w-5 h-5 mr-3" }),
-              isFrench ? "Confidentialite" : "Privacy Controls"
+              "Privacy Controls"
             ]
           }
         ),
@@ -184,7 +183,7 @@ function HomeScreen({ userName, profilePhoto, locale, onNavigate, onSignOut }) {
             className: "w-full justify-start border-[#D9D9D9] text-[#767676] hover:bg-[#F2F2F2] rounded-[12px] h-[52px] text-[15px]",
             children: [
               jsx(LogOut, { className: "w-5 h-5 mr-3" }),
-              isFrench ? "Se deconnecter" : "Sign Out"
+              "Sign Out"
             ]
           }
         )
@@ -195,3 +194,4 @@ function HomeScreen({ userName, profilePhoto, locale, onNavigate, onSignOut }) {
 export {
   HomeScreen
 };
+

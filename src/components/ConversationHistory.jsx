@@ -1,4 +1,4 @@
-import { jsx, jsxs } from "react/jsx-runtime";
+﻿import { jsx, jsxs } from "react/jsx-runtime";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, Search, MessageCircle, Calendar, Pencil, Trash2 } from "lucide-react";
 import { Input } from "./ui/input";
@@ -29,8 +29,7 @@ const getConversationTitle = (conversation, coachNames) => {
     : getCoachName(conversation, coachNames);
 };
 
-function ConversationHistory({ onNavigate, userId, onOpenConversation, locale }) {
-  const isFrench = locale === "fr";
+function ConversationHistory({ onNavigate, userId, onOpenConversation }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [conversations, setConversations] = useState([]);
   const [coachNames, setCoachNames] = useState({});
@@ -46,7 +45,7 @@ function ConversationHistory({ onNavigate, userId, onOpenConversation, locale })
       setConversations(Array.isArray(history?.conversations) ? history.conversations : []);
       setCoachNames(Object.fromEntries((coaches?.coaches ?? []).map((coach) => [coach.coachId, coach.name])));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : isFrench ? "Impossible de charger l'historique des conversations." : "Unable to load conversation history.");
+      toast.error(error instanceof Error ? error.message : "Unable to load conversation history.");
     }
   };
 
@@ -85,12 +84,12 @@ function ConversationHistory({ onNavigate, userId, onOpenConversation, locale })
     const nextTitle = editedTitle.trim();
 
     if (!editingConversation || !conversationId) {
-      toast.error(isFrench ? "Conversation introuvable." : "Conversation not found.");
+      toast.error("Conversation not found.");
       return;
     }
 
     if (!nextTitle) {
-      toast.error(isFrench ? "Entrez un titre de conversation." : "Please enter a conversation title.");
+      toast.error("Please enter a conversation title.");
       return;
     }
 
@@ -111,9 +110,9 @@ function ConversationHistory({ onNavigate, userId, onOpenConversation, locale })
 
       setEditingConversation(null);
       setEditedTitle("");
-      toast.success(isFrench ? "Titre de conversation mis a jour." : "Conversation title updated.");
+      toast.success("Conversation title updated.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : isFrench ? "Impossible de modifier le titre." : "Unable to rename the conversation.");
+      toast.error(error instanceof Error ? error.message : "Unable to rename the conversation.");
     } finally {
       setIsSavingTitle(false);
     }
@@ -128,7 +127,7 @@ function ConversationHistory({ onNavigate, userId, onOpenConversation, locale })
     const conversationId = getConversationId(deletingConversation);
 
     if (!deletingConversation || !conversationId) {
-      toast.error(isFrench ? "Conversation introuvable." : "Conversation not found.");
+      toast.error("Conversation not found.");
       return;
     }
 
@@ -142,16 +141,16 @@ function ConversationHistory({ onNavigate, userId, onOpenConversation, locale })
 
       setConversations((prev) => prev.filter((conversation) => getConversationId(conversation) !== conversationId));
       setDeletingConversation(null);
-      toast.success(isFrench ? "Conversation supprimee." : "Conversation deleted.");
+      toast.success("Conversation deleted.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : isFrench ? "Impossible de supprimer la conversation." : "Unable to delete the conversation.");
+      toast.error(error instanceof Error ? error.message : "Unable to delete the conversation.");
     } finally {
       setIsDeletingConversation(false);
     }
   };
 
   return jsxs("div", { className: "min-h-screen sm:min-h-0 bg-[#FFFFFF]", children: [
-    jsxs("div", { className: "bg-[#0096C7] text-white px-6 py-6 flex items-center gap-4 rounded-b-[24px]", children: [
+    jsxs("div", { className: "bg-[#0E4D92] text-white px-6 py-6 flex items-center gap-4 rounded-b-[24px]", children: [
       jsx(
         "button",
         {
@@ -160,7 +159,7 @@ function ConversationHistory({ onNavigate, userId, onOpenConversation, locale })
           children: jsx(ChevronLeft, { className: "w-6 h-6" })
         }
       ),
-      jsx("h1", { className: "text-[22px]", children: isFrench ? "Historique des conversations" : "Conversation History" })
+      jsx("h1", { className: "text-[22px]", children: "Conversation History" })
     ] }),
     jsxs("div", { className: "px-6 py-6", children: [
       jsxs("div", { className: "relative mb-6", children: [
@@ -171,15 +170,15 @@ function ConversationHistory({ onNavigate, userId, onOpenConversation, locale })
             type: "text",
             value: searchQuery,
             onChange: (event) => setSearchQuery(event.target.value),
-            placeholder: isFrench ? "Rechercher par titre ou coach..." : "Search by title or coach...",
+            placeholder: "Search by title or coach...",
             className: "pl-12 h-[48px] rounded-[12px] border-[#D9D9D9] bg-[#F2F2F2] text-[15px]"
           }
         )
       ] }),
       filtered.length === 0 ? jsxs("div", { className: "text-center py-12", children: [
         jsx(MessageCircle, { className: "w-10 h-10 text-[#767676] mx-auto mb-4" }),
-        jsx("h3", { className: "text-[#0096C7] text-[18px] mb-2", children: isFrench ? "Aucune conversation trouvee" : "No Conversations Found" }),
-        jsx("p", { className: "text-[#767676] text-[14px]", children: searchQuery ? isFrench ? "Essayez d'ajuster votre recherche" : "Try adjusting your search" : isFrench ? "Demarrez une conversation pour voir votre historique" : "Start a conversation to see your history" })
+        jsx("h3", { className: "text-[#0E4D92] text-[18px] mb-2", children: "No Conversations Found" }),
+        jsx("p", { className: "text-[#767676] text-[14px]", children: searchQuery ? "Try adjusting your search" : "Start a conversation to see your history" })
       ] }) : jsx("div", { className: "space-y-3", children: filtered.map((conversation) => {
         const conversationId = getConversationId(conversation);
         const coachName = getCoachName(conversation, coachNames);
@@ -187,7 +186,7 @@ function ConversationHistory({ onNavigate, userId, onOpenConversation, locale })
         const showCoachName = title.toLowerCase() !== coachName.toLowerCase();
         const lastMessageDate = conversation?.lastMessageAt
           ? new Date(conversation.lastMessageAt).toLocaleDateString()
-          : isFrench ? "Date indisponible" : "Date unavailable";
+          : "Date unavailable";
 
         return jsx(
           Card,
@@ -195,24 +194,24 @@ function ConversationHistory({ onNavigate, userId, onOpenConversation, locale })
             className: "p-5 bg-white border border-[#D9D9D9] rounded-[16px] shadow-sm cursor-pointer hover:shadow-md transition-shadow",
             onClick: () => handleOpenConversation(conversation),
             children: jsxs("div", { className: "flex items-start gap-4", children: [
-              jsx("div", { className: "w-12 h-12 bg-[#0096C7]/10 rounded-full flex items-center justify-center shrink-0", children: jsx(MessageCircle, { className: "w-6 h-6 text-[#0096C7]" }) }),
+              jsx("div", { className: "w-12 h-12 bg-[#0E4D92]/10 rounded-full flex items-center justify-center shrink-0", children: jsx(MessageCircle, { className: "w-6 h-6 text-[#0E4D92]" }) }),
               jsxs("div", { className: "flex-1 min-w-0", children: [
                 jsxs("div", { className: "flex items-start justify-between gap-3", children: [
                   jsxs("div", { className: "flex-1 min-w-0", children: [
-                    jsx("h3", { className: "text-[#0096C7] text-[16px] mb-1 truncate", children: title }),
+                    jsx("h3", { className: "text-[#0E4D92] text-[16px] mb-1 truncate", children: title }),
                     showCoachName && jsx("p", { className: "text-[#767676] text-[13px] mb-2 truncate", children: coachName }),
                     jsxs("div", { className: "flex items-center gap-4 text-[#767676] text-[12px]", children: [
                       jsxs("div", { className: "flex items-center gap-1", children: [
                         jsx(Calendar, { className: "w-4 h-4" }),
                         jsx("span", { children: lastMessageDate })
                       ] }),
-                      jsx("span", { children: "\u2022" }),
-                      jsxs("span", { children: [
-                        conversation?.messageCount ?? 0,
-                        isFrench ? " messages" : " messages"
-                      ] })
+                    jsx("span", { children: "\u2022" }),
+                    jsxs("span", { children: [
+                      conversation?.messageCount ?? 0,
+                      " messages"
                     ] })
-                  ] }),
+                  ] })
+                ] }),
                   jsxs("div", { className: "flex items-center gap-3 shrink-0", children: [
                     jsx(
                       "button",
@@ -220,7 +219,7 @@ function ConversationHistory({ onNavigate, userId, onOpenConversation, locale })
                         type: "button",
                         onClick: (event) => handleStartRename(event, conversation),
                         className: "p-0 bg-transparent border-0 text-[#767676] hover:text-[#3F3F46] flex items-center justify-center transition-colors shadow-none",
-                        "aria-label": isFrench ? "Modifier le titre" : "Edit title",
+                        "aria-label": "Edit title",
                         children: jsx(Pencil, { className: "w-4 h-4" })
                       }
                     ),
@@ -230,7 +229,7 @@ function ConversationHistory({ onNavigate, userId, onOpenConversation, locale })
                         type: "button",
                         onClick: (event) => handleStartDelete(event, conversation),
                         className: "p-0 bg-transparent border-0 text-[#767676] hover:text-[#3F3F46] flex items-center justify-center transition-colors shadow-none",
-                        "aria-label": isFrench ? "Supprimer la conversation" : "Delete conversation",
+                        "aria-label": "Delete conversation",
                         children: jsx(Trash2, { className: "w-4 h-4" })
                       }
                     )
@@ -250,15 +249,15 @@ function ConversationHistory({ onNavigate, userId, onOpenConversation, locale })
       }
     }, children: jsxs(DialogContent, { className: "bg-white rounded-[16px] max-w-[360px]", children: [
       jsxs(DialogHeader, { children: [
-        jsx(DialogTitle, { className: "text-[#0096C7]", children: isFrench ? "Modifier le titre" : "Edit Conversation Title" }),
-        jsx(DialogDescription, { className: "text-[#767676]", children: isFrench ? "Choisissez un titre plus clair pour retrouver cette conversation." : "Choose a clearer title so this conversation is easier to find." })
+        jsx(DialogTitle, { className: "text-[#0E4D92]", children: "Edit Conversation Title" }),
+        jsx(DialogDescription, { className: "text-[#767676]", children: "Choose a clearer title so this conversation is easier to find." })
       ] }),
       jsx(
         Input,
         {
           value: editedTitle,
           onChange: (event) => setEditedTitle(event.target.value),
-          placeholder: isFrench ? "Titre de la conversation" : "Conversation title",
+          placeholder: "Conversation title",
           className: "h-[48px] rounded-[12px] border-[#D9D9D9] text-[15px]"
         }
       ),
@@ -273,7 +272,7 @@ function ConversationHistory({ onNavigate, userId, onOpenConversation, locale })
               setEditedTitle("");
             },
             className: "border-[#D9D9D9] text-[#767676] hover:bg-[#F2F2F2] rounded-[12px]",
-            children: isFrench ? "Annuler" : "Cancel"
+            children: "Cancel"
           }
         ),
         jsx(
@@ -282,8 +281,8 @@ function ConversationHistory({ onNavigate, userId, onOpenConversation, locale })
             type: "button",
             onClick: handleRenameConversation,
             disabled: isSavingTitle,
-            className: "bg-[#0096C7] hover:bg-[#0096C7]/90 text-white rounded-[12px]",
-            children: isSavingTitle ? isFrench ? "Enregistrement..." : "Saving..." : isFrench ? "Enregistrer" : "Save"
+            className: "bg-[#0E4D92] hover:bg-[#0E4D92]/90 text-white rounded-[12px]",
+            children: isSavingTitle ? "Saving..." : "Save"
           }
         )
       ] })
@@ -294,8 +293,8 @@ function ConversationHistory({ onNavigate, userId, onOpenConversation, locale })
       }
     }, children: jsxs(AlertDialogContent, { className: "bg-white rounded-[16px] max-w-[360px]", children: [
       jsxs(AlertDialogHeader, { children: [
-        jsx(AlertDialogTitle, { className: "text-red-500", children: isFrench ? "Supprimer la conversation ?" : "Delete Conversation?" }),
-        jsx(AlertDialogDescription, { className: "text-[#767676]", children: isFrench ? "Cette conversation sera retiree de votre historique. Cette action est irreversible." : "This conversation will be removed from your history. This action cannot be undone." })
+        jsx(AlertDialogTitle, { className: "text-red-500", children: "Delete Conversation?" }),
+        jsx(AlertDialogDescription, { className: "text-[#767676]", children: "This conversation will be removed from your history. This action cannot be undone." })
       ] }),
       jsxs(AlertDialogFooter, { className: "flex-col gap-2 sm:flex-col", children: [
         jsx(
@@ -303,10 +302,10 @@ function ConversationHistory({ onNavigate, userId, onOpenConversation, locale })
           {
             onClick: handleDeleteConversation,
             className: "w-full bg-red-500 hover:bg-red-600 text-white rounded-[12px] h-[48px]",
-            children: isDeletingConversation ? isFrench ? "Suppression..." : "Deleting..." : isFrench ? "Oui, supprimer" : "Yes, delete"
+            children: isDeletingConversation ? "Deleting..." : "Yes, delete"
           }
         ),
-        jsx(AlertDialogCancel, { className: "w-full border-[#D9D9D9] text-[#767676] hover:bg-[#F2F2F2] rounded-[12px] h-[48px] mt-0", children: isFrench ? "Annuler" : "Cancel" })
+        jsx(AlertDialogCancel, { className: "w-full border-[#D9D9D9] text-[#767676] hover:bg-[#F2F2F2] rounded-[12px] h-[48px] mt-0", children: "Cancel" })
       ] })
     ] }) })
   ] });
@@ -315,3 +314,4 @@ function ConversationHistory({ onNavigate, userId, onOpenConversation, locale })
 export {
   ConversationHistory
 };
+

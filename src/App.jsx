@@ -56,12 +56,6 @@ const getEmail = (payload) => firstNonEmptyString(
   payload?.profile?.email
 );
 
-const getLocale = (payload) => firstNonEmptyString(
-  payload?.locale,
-  payload?.user?.locale,
-  payload?.profile?.locale
-);
-
 const normalizeCoachSearchValue = (value) => firstNonEmptyString(value)
   .normalize("NFD")
   .replace(/[\u0300-\u036f]/g, "")
@@ -79,7 +73,7 @@ const isAnxietyCoach = (coach) => {
     .join(" ");
 
   const normalizedText = normalizeCoachSearchValue(searchableText);
-  return normalizedText.includes("anxiety") || normalizedText.includes("anxiete");
+  return normalizedText.includes("anxiety");
 };
 
 const readProfileCache = () => {
@@ -145,7 +139,7 @@ const getCachedProfile = (userId, email) => {
   return profile;
 };
 
-const upsertCachedProfile = ({ userId, email, displayName, fullName, photoDataUrl, locale }) => {
+const upsertCachedProfile = ({ userId, email, displayName, fullName, photoDataUrl }) => {
   const cache = readProfileCache();
   const keys = buildCacheKeys(userId, email);
 
@@ -157,8 +151,7 @@ const upsertCachedProfile = ({ userId, email, displayName, fullName, photoDataUr
     ...(typeof displayName === "string" && displayName.trim() ? { displayName: displayName.trim() } : {}),
     ...(typeof fullName === "string" && fullName.trim() ? { fullName: fullName.trim() } : {}),
     ...(typeof photoDataUrl === "string" ? { photoDataUrl: photoDataUrl.trim() } : {}),
-    ...(typeof email === "string" && email.trim() ? { email: email.trim() } : {}),
-    ...(typeof locale === "string" && locale.trim() ? { locale: locale.trim() } : {})
+    ...(typeof email === "string" && email.trim() ? { email: email.trim() } : {})
   };
 
   for (const key of keys) {
@@ -180,7 +173,6 @@ function App() {
   const [userEmail, setUserEmail] = useState("");
   const [userId, setUserId] = useState(null);
   const [selectedCoach, setSelectedCoach] = useState(null);
-  const [locale, setLocale] = useState("en-US");
   const [authMode, setAuthMode] = useState("signup");
   const [pendingVerificationEmail, setPendingVerificationEmail] = useState("");
   const [isStartingQuizCoach, setIsStartingQuizCoach] = useState(false);
@@ -221,15 +213,12 @@ function App() {
     setCurrentScreen(screen);
   };
 
-  const handleVerificationRequired = async ({ email, locale: nextLocale }) => {
+  const handleVerificationRequired = async ({ email }) => {
     setPendingVerificationEmail(email ?? "");
-    if (nextLocale) {
-      setLocale(nextLocale);
-    }
     setCurrentScreen("emailVerification");
   };
 
-  const handleSignIn = async ({ authResponse, email, locale: nextLocale, fallbackDisplayName }) => {
+  const handleSignIn = async ({ authResponse, email, fallbackDisplayName }) => {
     const authenticatedUserId = getUserId(authResponse);
 
     if (!authenticatedUserId) {
@@ -255,7 +244,6 @@ function App() {
       firstNonEmptyString(cachedProfile.displayName) ||
       firstNonEmptyString(fallbackDisplayName) ||
       fallbackDisplayNameFromEmail(resolvedEmail);
-    const resolvedLocale = nextLocale || getLocale(authResponse) || firstNonEmptyString(cachedProfile.locale);
 
     clearAuthQuery();
     setIsAuthenticated(true);
@@ -264,10 +252,6 @@ function App() {
     setProfilePhoto(resolvedPhotoDataUrl);
     setUserEmail(resolvedEmail);
     setUserId(authenticatedUserId);
-
-    if (resolvedLocale) {
-      setLocale(resolvedLocale);
-    }
 
     if (resolvedDisplayName) {
       const emailBasedFallback = fallbackDisplayNameFromEmail(resolvedEmail);
@@ -278,8 +262,7 @@ function App() {
           email: resolvedEmail,
           displayName: resolvedDisplayName,
           fullName: resolvedFullName,
-          photoDataUrl: resolvedPhotoDataUrl,
-          locale: resolvedLocale
+          photoDataUrl: resolvedPhotoDataUrl
         });
       }
     }
@@ -347,27 +330,31 @@ function App() {
       const anxietyCoach = availableCoaches.find(isAnxietyCoach) ?? (availableCoaches.length === 1 ? availableCoaches[0] : null);
 
       if (!anxietyCoach) {
-        toast.error(locale === "fr" ? "Coach anxiete introuvable. Choisissez un coach pour continuer." : "Anxiety coach not found. Please choose a coach to continue.");
+        toast.error("Anxiety coach not found. Please choose a coach to continue.");
         navigate("coachSelection");
         return;
       }
 
-      await api.startChatSession({
+      const session = await api.startChatSession({
         userId,
         coachId: anxietyCoach.coachId
       });
 
-      setSelectedCoach(anxietyCoach);
+      setSelectedCoach({
+        ...anxietyCoach,
+        conversationId: session?.conversationId ?? null,
+        title: session?.title ?? anxietyCoach.name
+      });
       navigate("chat");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : locale === "fr" ? "Impossible d'ouvrir le coach anxiete." : "Unable to open the Anxiety Coach.");
+      toast.error(error instanceof Error ? error.message : "Unable to open the Anxiety Coach.");
       navigate("coachSelection");
     } finally {
       setIsStartingQuizCoach(false);
     }
   };
 
-  const handleProfileSave = async ({ displayName, fullName, photoDataUrl, locale: nextLocale }) => {
+  const handleProfileSave = async ({ displayName, fullName, photoDataUrl }) => {
     if (!userId) {
       return {
         ok: false,
@@ -389,24 +376,18 @@ function App() {
       const savedPhotoFromResponse = getPhotoDataUrl(savedProfile);
       const savedPhotoDataUrl = typeof savedPhotoFromResponse === "string" ? savedPhotoFromResponse : typeof photoDataUrl === "string" ? photoDataUrl.trim() : "";
       const savedEmail = getEmail(savedProfile) || userEmail;
-      const savedLocale = getLocale(savedProfile) || nextLocale;
 
       setUserName(savedDisplayName);
       setFullName(savedFullName);
       setProfilePhoto(savedPhotoDataUrl);
       setUserEmail(savedEmail);
 
-      if (savedLocale) {
-        setLocale(savedLocale);
-      }
-
       upsertCachedProfile({
         userId,
         email: savedEmail,
         displayName: savedDisplayName,
         fullName: savedFullName,
-        photoDataUrl: savedPhotoDataUrl,
-        locale: savedLocale
+        photoDataUrl: savedPhotoDataUrl
       });
 
       return { ok: true };
@@ -424,46 +405,42 @@ function App() {
       <div className="min-h-screen bg-[#F5F5F5] flex items-start justify-center p-4 sm:py-6">
         <div className="w-full max-w-[430px] min-h-screen bg-[#FFFFFF] sm:min-h-0 sm:overflow-hidden sm:rounded-[28px] sm:shadow-[0_24px_60px_rgba(15,23,42,0.12)]">
           {!isAuthenticated && currentScreen !== "welcome" && currentScreen !== "signup" && currentScreen !== "resetPassword" && currentScreen !== "emailVerification" && (
-            <WelcomeScreen onNavigate={navigate} locale={locale} />
+            <WelcomeScreen onNavigate={navigate} />
           )}
-          {currentScreen === "welcome" && <WelcomeScreen onNavigate={navigate} locale={locale} />}
+          {currentScreen === "welcome" && <WelcomeScreen onNavigate={navigate} />}
           {currentScreen === "signup" && (
             <SignUpScreen
               onSignUp={handleSignIn}
               onRegisterNeedsVerification={handleVerificationRequired}
               onNavigate={navigate}
-              locale={locale}
               initialMode={authMode}
             />
           )}
           {currentScreen === "emailVerification" && (
             <EmailVerificationScreen
               email={pendingVerificationEmail}
-              locale={locale}
               onNavigate={navigate}
               onVerified={handleSignIn}
             />
           )}
           {currentScreen === "resetPassword" && (
-            <ResetPasswordScreen onNavigate={navigate} onSignIn={handleSignIn} locale={locale} />
+            <ResetPasswordScreen onNavigate={navigate} onSignIn={handleSignIn} />
           )}
           {currentScreen === "home" && (
             <HomeScreen
               userName={userName}
               profilePhoto={profilePhoto}
-              locale={locale}
               onNavigate={navigate}
               onSignOut={handleSignOut}
             />
           )}
           {currentScreen === "coachSelection" && userId && (
-            <CoachSelectionScreen onSelectCoach={handleCoachSelect} onNavigate={navigate} locale={locale} userId={userId} />
+            <CoachSelectionScreen onSelectCoach={handleCoachSelect} onNavigate={navigate} userId={userId} />
           )}
           {currentScreen === "chat" && selectedCoach && userId && (
             <ChatInterface
               selectedCoach={selectedCoach}
               userId={userId}
-              locale={locale}
               onChangeCoach={() => navigate("coachSelection")}
               onNavigate={navigate}
             />
@@ -472,14 +449,12 @@ function App() {
             <AnxietyQuiz
               onComplete={handleQuizComplete}
               onNavigate={navigate}
-              locale={locale}
               isCompleting={isStartingQuizCoach}
             />
           )}
           {currentScreen === "history" && userId && (
             <ConversationHistory
               onNavigate={navigate}
-              locale={locale}
               userId={userId}
               onOpenConversation={handleCoachSelect}
             />
@@ -490,13 +465,12 @@ function App() {
               fullName={fullName}
               photoDataUrl={profilePhoto}
               email={userEmail}
-              locale={locale}
               onNavigate={navigate}
               onSaveProfile={handleProfileSave}
             />
           )}
           {currentScreen === "privacy" && (
-            <PrivacyControls onNavigate={navigate} locale={locale} onDeleteAccount={handleDeleteAccount} />
+            <PrivacyControls onNavigate={navigate} onDeleteAccount={handleDeleteAccount} />
           )}
         </div>
       </div>

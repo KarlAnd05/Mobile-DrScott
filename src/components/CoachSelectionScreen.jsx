@@ -27,8 +27,7 @@ const FALLBACK_COACHES = [
   }
 ];
 
-function CoachSelectionScreen({ onSelectCoach, onNavigate, userId, locale }) {
-  const isFrench = locale === "fr";
+function CoachSelectionScreen({ onSelectCoach, onNavigate, userId }) {
   const [selectedCoachId, setSelectedCoachId] = useState(null);
   const [coaches, setCoaches] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -39,7 +38,7 @@ function CoachSelectionScreen({ onSelectCoach, onNavigate, userId, locale }) {
         setCoaches(response.coaches);
       } catch (error) {
         setCoaches(FALLBACK_COACHES);
-        toast.error(error instanceof Error ? error.message : isFrench ? "Impossible de charger les coachs" : "Failed to load coaches");
+        toast.error(error instanceof Error ? error.message : "Failed to load coaches");
       } finally {
         setIsLoading(false);
       }
@@ -49,18 +48,22 @@ function CoachSelectionScreen({ onSelectCoach, onNavigate, userId, locale }) {
   const handleStartChat = async () => {
     const coach = coaches.find((c) => c.coachId === selectedCoachId);
     if (!coach) {
-      toast.error(isFrench ? "Veuillez selectionner un coach." : "Please select a coach.");
+      toast.error("Please select a coach.");
       return;
     }
     try {
-      await api.startChatSession({ userId, coachId: coach.coachId });
-      onSelectCoach(coach);
+      const response = await api.startChatSession({ userId, coachId: coach.coachId });
+      onSelectCoach({
+        ...coach,
+        conversationId: response?.conversationId ?? null,
+        title: response?.title ?? coach.name
+      });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : isFrench ? "Impossible de demarrer la session de chat" : "Unable to start chat session");
+      toast.error(error instanceof Error ? error.message : "Unable to start chat session");
     }
   };
   return jsxs("div", { className: "min-h-screen sm:min-h-0 bg-[#FFFFFF]", children: [
-    jsxs("div", { className: "bg-[#0096C7] text-white px-6 py-6 flex items-center gap-4 rounded-b-[24px]", children: [
+    jsxs("div", { className: "bg-[#0E4D92] text-white px-6 py-6 flex items-center gap-4 rounded-b-[24px]", children: [
       jsx(
         "button",
         {
@@ -69,33 +72,33 @@ function CoachSelectionScreen({ onSelectCoach, onNavigate, userId, locale }) {
           children: jsx(ChevronLeft, { className: "w-6 h-6" })
         }
       ),
-      jsx("h1", { className: "text-[22px]", children: isFrench ? "Choisissez votre coach" : "Choose Your Coach" })
+      jsx("h1", { className: "text-[22px]", children: "Choose Your Coach" })
     ] }),
     jsxs("div", { className: "px-6 py-8", children: [
-      jsx("p", { className: "text-[#767676] text-[15px] leading-relaxed mb-6", children: isFrench ? "Selectionnez le coach bien-etre qui correspond le mieux a vos besoins." : "Select a wellness coach who best matches your needs." }),
+      jsx("p", { className: "text-[#767676] text-[15px] leading-relaxed mb-6", children: "Select a wellness coach who best matches your needs." }),
       jsxs("div", { className: "space-y-4 mb-8", children: [
-        isLoading && jsx("p", { className: "text-[#767676]", children: isFrench ? "Chargement des coachs..." : "Loading coaches..." }),
-        !isLoading && coaches.length === 0 && jsx("p", { className: "text-[#767676]", children: isFrench ? "Aucun coach actif disponible." : "No active coaches are available." }),
+        isLoading && jsx("p", { className: "text-[#767676]", children: "Loading coaches..." }),
+        !isLoading && coaches.length === 0 && jsx("p", { className: "text-[#767676]", children: "No active coaches are available." }),
         coaches.map((coach) => {
           const isSelected = selectedCoachId === coach.coachId;
           return jsx(
             Card,
             {
               onClick: () => setSelectedCoachId(coach.coachId),
-              className: `p-5 cursor-pointer rounded-[16px] shadow-sm transition-all ${isSelected ? "bg-[#0096C7] border-[#0096C7] shadow-md" : "bg-white border-[#D9D9D9] hover:shadow-md"}`,
+              className: `p-5 cursor-pointer rounded-[16px] shadow-sm transition-all ${isSelected ? "bg-[#0E4D92] border-[#0E4D92] shadow-md" : "bg-white border-[#D9D9D9] hover:shadow-md"}`,
               children: jsxs("div", { className: "flex items-start gap-4", children: [
                 jsx(
                   "div",
                   {
                     className: `w-14 h-14 rounded-full flex items-center justify-center shrink-0 ${isSelected ? "bg-white/20" : "bg-[#F2F2F2]"}`,
-                    children: jsx(Brain, { className: `w-7 h-7 ${isSelected ? "text-white" : "text-[#0096C7]"}` })
+                    children: jsx(Brain, { className: `w-7 h-7 ${isSelected ? "text-white" : "text-[#0E4D92]"}` })
                   }
                 ),
                 jsxs("div", { className: "flex-1", children: [
-                  jsx("h3", { className: `text-[17px] mb-2 ${isSelected ? "text-white" : "text-[#0096C7]"}`, children: coach.name }),
-                  jsx("p", { className: `text-[14px] leading-relaxed ${isSelected ? "text-white/90" : "text-[#767676]"}`, children: coach.description || (isFrench ? "Un accompagnement personnalise pour votre bien-etre." : "Personalized support for your wellness journey.") })
+                  jsx("h3", { className: `text-[17px] mb-2 ${isSelected ? "text-white" : "text-[#0E4D92]"}`, children: coach.name }),
+                  jsx("p", { className: `text-[14px] leading-relaxed ${isSelected ? "text-white/90" : "text-[#767676]"}`, children: coach.description || "Personalized support for your wellness journey." })
                 ] }),
-                isSelected && jsx("div", { className: "w-6 h-6 bg-white rounded-full flex items-center justify-center shrink-0", children: jsx(Check, { className: "w-4 h-4 text-[#0096C7]" }) })
+                isSelected && jsx("div", { className: "w-6 h-6 bg-white rounded-full flex items-center justify-center shrink-0", children: jsx(Check, { className: "w-4 h-4 text-[#0E4D92]" }) })
               ] })
             },
             coach.coachId
@@ -107,8 +110,8 @@ function CoachSelectionScreen({ onSelectCoach, onNavigate, userId, locale }) {
         {
           onClick: handleStartChat,
           disabled: !selectedCoachId || isLoading,
-          className: "w-full bg-[#0096C7] hover:bg-[#0096C7]/90 text-white rounded-[12px] h-[52px] text-[16px] shadow-sm disabled:opacity-50",
-          children: isFrench ? "Demarrer le chat" : "Start Chat"
+          className: "w-full bg-[#0E4D92] hover:bg-[#0E4D92]/90 text-white rounded-[12px] h-[52px] text-[16px] shadow-sm disabled:opacity-50",
+          children: "Start Chat"
         }
       )
     ] })
@@ -117,4 +120,5 @@ function CoachSelectionScreen({ onSelectCoach, onNavigate, userId, locale }) {
 export {
   CoachSelectionScreen
 };
+
 
