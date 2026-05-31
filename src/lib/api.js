@@ -1,5 +1,21 @@
 const LOCALHOST_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
+const FRONTEND_DEV_PORTS = new Set(["3000", "3001", "5173"]);
 const AUTH_TOKEN_KEY = "askdrscott.auth_token";
+
+const isPrivateIpv4 = (host) => {
+  const match = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(host);
+
+  if (!match) {
+    return false;
+  }
+
+  const first = Number(match[1]);
+  const second = Number(match[2]);
+
+  return first === 10
+    || (first === 172 && second >= 16 && second <= 31)
+    || (first === 192 && second === 168);
+};
 
 const getBrowserApiBaseUrl = () => {
   if (typeof window === "undefined") {
@@ -14,13 +30,23 @@ const getBrowserApiBaseUrl = () => {
 
   try {
     const parsed = new URL(configuredBaseUrl, window.location.origin);
+    const currentHost = window.location.hostname;
+    const currentPort = window.location.port;
+    const configuredHost = parsed.hostname;
+    const configuredIsLocalAddress = LOCALHOST_HOSTS.has(configuredHost) || isPrivateIpv4(configuredHost);
+    const currentIsLocalAddress = LOCALHOST_HOSTS.has(currentHost) || isPrivateIpv4(currentHost);
 
-    if (!LOCALHOST_HOSTS.has(parsed.hostname) || LOCALHOST_HOSTS.has(window.location.hostname)) {
+    if (configuredIsLocalAddress && !FRONTEND_DEV_PORTS.has(currentPort)) {
+      // When running through an HTTPS tunnel, use the tunnel origin and let the dev server proxy API calls.
+      return window.location.origin;
+    }
+
+    if (!configuredIsLocalAddress || currentIsLocalAddress) {
       return parsed.toString().replace(/\/$/, "");
     }
 
-    // When the app is opened from another device, rewrite localhost to the current host.
-    parsed.hostname = window.location.hostname;
+    // When the app is opened from another device on local Wi-Fi, rewrite the backend host to the current host.
+    parsed.hostname = currentHost;
     return parsed.toString().replace(/\/$/, "");
   } catch {
     return configuredBaseUrl.replace(/\/$/, "");
